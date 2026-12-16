@@ -1,5 +1,5 @@
 from src.models import Apartment, Bill, Parameters, Tenant, TenantSettlement, Transfer, ApartmentSettlement
-from typing import List, Tuple
+from typing import Dict, List, Tuple
 
 class Manager:
     def __init__(self, parameters: Parameters):
@@ -69,6 +69,14 @@ class Manager:
                 year=apartment_settlement.year,
                 total_due_pln=apartment_settlement.total_due_pln / len(tenants_in_apartment)
             )
-        for tenant in tenants_in_apartment ] 
-    
-    
+        for tenant in tenants_in_apartment ]
+
+    def check_deposits(self) -> Dict[str, bool]:
+        result = {}
+        for tenant_key, tenant in self.tenants.items():
+            total_deposit = 0.0
+            for transfer in self.transfers:
+                if transfer.tenant == tenant_key and transfer.type == 'deposit':
+                    total_deposit += transfer.amount_pln
+            result[tenant_key] = total_deposit == tenant.deposit_pln
+        return result
